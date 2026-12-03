@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Kost — Dashboard Pemilik Kos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+      body.adm-body {
+        margin: 0;
+        font-family:
+          "Plus Jakarta Sans",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+
+      .adm-main {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 3.5rem;
+        box-sizing: border-box;
+      }
+
+      /* Header & Menu Cepat di Atas */
+      .adm-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+
+      .adm-title {
+        margin: 0 0 0.25rem;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #0f172a;
+      }
+
+      .adm-subtitle {
+        margin: 0;
+        font-size: 0.86rem;
+        color: #64748b;
+      }
+
+      /* Menu Cepat Berwarna */
+      .adm-quick-nav {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .adm-nav-pill {
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.48rem 0.92rem;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        transition: all 0.16s ease;
+        white-space: nowrap;
+      }
+
+      .adm-nav-pill:hover,
+      .adm-nav-pill:focus-visible {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.12);
+        outline: none;
+      }
+
+      .pill-perbaikan {
+        background-color: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+      }
+      .pill-perbaikan:hover {
+        background-color: #dc2626;
+        color: #ffffff;
+      }
+
+      .pill-tagihan {
+        background-color: #ecfdf5;
+        color: #059669;
+        border-color: #a7f3d0;
+      }
+      .pill-tagihan:hover {
+        background-color: #059669;
+        color: #ffffff;
+      }
+
+      .pill-kamar {
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      .pill-kamar:hover {
+        background-color: #1d4ed8;
+        color: #ffffff;
+      }
+
+      .pill-pengguna {
+        background-color: #eef2ff;
+        color: #4338ca;
+        border-color: #c7d2fe;
+      }
+      .pill-pengguna:hover {
+        background-color: #4338ca;
+        color: #ffffff;
+      }
+
+      /* Grid Statistik 6 Kartu */
+      .adm-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+
+      @media (max-width: 1120px) {
+        .adm-stats-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .adm-top-bar {
+          padding: 1rem;
+          border-radius: 14px;
+        }
+        .adm-title {
+          font-size: 1.28rem;
+        }
+        .adm-quick-nav {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .adm-nav-pill {
+          text-align: center;
+          padding: 0.45rem 0.6rem;
+          font-size: 0.76rem;
+        }
+        .adm-stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+      }
+
+      .adm-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.15rem 1.2rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.85rem;
+        min-width: 0;
+        box-sizing: border-box;
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+
+      .adm-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.08);
+      }
+
+      /* Warna BG Khusus Tiap Kartu Statistik */
+      .bg-dihuni {
+        background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+        border-color: #bfdbfe;
+      }
+
+      .bg-kosong {
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-color: #cbd5e1;
+      }
+
+      .bg-lunas {
+        background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+        border-color: #a7f3d0;
+      }
+
+      .bg-belum-bayar {
+        background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+        border-color: #fde68a;
+      }
+
+      .bg-perbaikan {
+        background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+        border-color: #fecaca;
+      }
+
+      .adm-stat-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .adm-stat-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #475569;
+        line-height: 1.35;
+      }
+
+      .adm-stat-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .adm-stat-value {
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        line-height: 1.15;
+        word-break: break-word;
+      }
+
+      .bg-dihuni .adm-stat-value {
+        color: #1e40af;
+      }
+      .bg-kosong .adm-stat-value {
+        color: #334155;
+      }
+      .bg-lunas .adm-stat-value {
+        color: #047857;
+      }
+      .bg-belum-bayar .adm-stat-value {
+        color: #b45309;
+      }
+      .bg-perbaikan .adm-stat-value {
+        color: #b91c1c;
+      }
+
+      .adm-stat-highlight {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-color: #0f172a;
+      }
+
+      .adm-stat-highlight .adm-stat-label {
+        color: #94a3b8;
+      }
+
+      .adm-stat-highlight .adm-stat-value {
+        color: #ffffff;
+        font-size: 1.32rem;
+      }
+
+      .adm-stat-highlight .adm-stat-icon {
+        background: rgba(52, 211, 153, 0.16);
+        color: #34d399;
+      }
+
+      .ic-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .ic-slate {
+        background: #e2e8f0;
+        color: #475569;
+      }
+      .ic-green {
+        background: #d1fae5;
+        color: #059669;
+      }
+      .ic-amber {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .ic-red {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+      .ic-indigo {
+        background: #e0e7ff;
+        color: #4f46e5;
+      }
+
+      /* Section Card & Tabel */
+      .adm-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        scroll-margin-top: 5.5rem;
+      }
+
+      .adm-card-header {
+        padding: 1.15rem 1.35rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .adm-card-title {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .adm-card-subtitle {
+        margin: 0.15rem 0 0;
+        font-size: 0.78rem;
+        color: #64748b;
+      }
+
+      .adm-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .adm-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+
+      .adm-card thead {
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .adm-card th {
+        padding: 0.85rem 1.25rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .adm-card td {
+        padding: 0.92rem 1.25rem;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        vertical-align: middle;
+      }
+
+      .adm-card tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .adm-card tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      .adm-card table select {
+        font-family: inherit;
+        font-size: 0.82rem;
+        padding: 0.38rem 0.65rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #0f172a;
+        cursor: pointer;
+      }
+
+      .adm-card table select:focus {
+        outline: none;
+        border-color: #1a73e8;
+        box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+      }
+
+      @media (max-width: 640px) {
+        .adm-main {
+          padding: 1.1rem 0.9rem 2.5rem;
+        }
+        .adm-stat-card {
+          padding: 0.95rem;
+          border-radius: 13px;
+        }
+        .adm-stat-value {
+          font-size: 1.3rem;
+        }
+        .adm-card th,
+        .adm-card td {
+          padding: 0.75rem 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="adm-body">
+    <nav class="navbar">
+      <a href="#" class="navbar-brand">E-Kost • Pemilik Kos</a>
+      <div class="navbar-user">
+        <span id="nav-user-name" class="user-name">Memuat...</span>
+        <span class="badge badge-info">Pemilik Kos</span>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">
+          Keluar
+        </button>
+      </div>
+    </nav>
+
+    <main class="adm-main">
+      <!-- Bar Judul & Menu Navigasi Cepat Berwarna -->
+      <div class="adm-top-bar">
+        <div>
+          <h1 class="adm-title">Dashboard Pemilik Kos</h1>
+          <p class="adm-subtitle">
+            Pantau kamar, status pembayaran, daftar perbaikan, total pendapatan,
+            dan peran pengguna
+          </p>
+        </div>
+
+        <nav class="adm-quick-nav" aria-label="Menu navigasi cepat">
+          <a href="#sec-perbaikan" class="adm-nav-pill pill-perbaikan"
+            >Perbaikan</a
+          >
+          <a href="#sec-tagihan" class="adm-nav-pill pill-tagihan">Tagihan</a>
+          <a href="#sec-kamar" class="adm-nav-pill pill-kamar">Data Kamar</a>
+          <a href="#sec-pengguna" class="adm-nav-pill pill-pengguna"
+            >Pengguna</a
+          >
+        </nav>
+      </div>
+
+      <!-- Ringkasan Utama Pemilik Kost dengan Warna BG -->
+      <section class="adm-stats-grid" aria-label="Ringkasan statistik kos">
+        <div class="adm-stat-card bg-dihuni">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Kamar Dihuni</div>
+            <span class="adm-stat-icon ic-blue" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-kamar-dihuni" class="adm-stat-value">0</div>
+        </div>
+
+        <div class="adm-stat-card bg-kosong">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Kamar Kosong</div>
+            <span class="adm-stat-icon ic-slate" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M9 3v18" />
+                <circle cx="14" cy="12" r="1" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-kamar-kosong" class="adm-stat-value">0</div>
+        </div>
+
+        <div class="adm-stat-card bg-lunas">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Sudah Bayar (Lunas)</div>
+            <span class="adm-stat-icon ic-green" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-sudah-bayar" class="adm-stat-value">0</div>
+        </div>
+
+        <div class="adm-stat-card bg-belum-bayar">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Belum Bayar</div>
+            <span class="adm-stat-icon ic-amber" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-belum-bayar" class="adm-stat-value">0</div>
+        </div>
+
+        <div class="adm-stat-card bg-perbaikan">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Perlu Diperbaiki</div>
+            <span class="adm-stat-icon ic-red" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+                />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-perlu-diperbaiki" class="adm-stat-value">0</div>
+        </div>
+
+        <div class="adm-stat-card adm-stat-highlight">
+          <div class="adm-stat-top">
+            <div class="adm-stat-label">Total Pendapatan</div>
+            <span class="adm-stat-icon" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2.5" />
+                <path d="M6 12h.01M18 12h.01" />
+              </svg>
+            </span>
+          </div>
+          <div id="stat-total-pendapatan" class="adm-stat-value">Rp 0</div>
+        </div>
+      </section>
+
+      <div id="page-alert" class="alert" role="alert"></div>
+
+      <!-- Daftar Hal yang Perlu Diperbaiki (Sudah & Belum) -->
+      <section id="sec-perbaikan" class="adm-card">
+        <div class="adm-card-header">
+          <span class="adm-stat-icon ic-red" aria-hidden="true">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+              />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="adm-card-title">
+              Daftar Hal yang Perlu Diperbaiki (Sudah &amp; Belum)
+            </h2>
+            <p class="adm-card-subtitle">
+              Keluhan penghuni dan catatan pemeliharaan fasilitas kamar
+            </p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sumber</th>
+                <th>Kamar</th>
+                <th>Detail Perbaikan</th>
+                <th>Pelapor / Catatan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-perbaikan-tbody">
+              <tr>
+                <td colspan="5">Memuat daftar perbaikan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Rekap Status Pembayaran Tagihan -->
+      <section id="sec-tagihan" class="adm-card">
+        <div class="adm-card-header">
+          <span class="adm-stat-icon ic-green" aria-hidden="true">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="adm-card-title">Rekap Pembayaran Tagihan Penghuni</h2>
+            <p class="adm-card-subtitle">
+              Monitoring jatuh tempo sewa bulanan dan status pelunasan
+            </p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode &amp; Jatuh Tempo</th>
+                <th>Kamar</th>
+                <th>Penghuni</th>
+                <th>Nominal</th>
+                <th>Status Pembayaran</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tagihan-tbody">
+              <tr>
+                <td colspan="5">Memuat rekap tagihan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Rekap Kamar & Hunian -->
+      <section id="sec-kamar" class="adm-card">
+        <div class="adm-card-header">
+          <span class="adm-stat-icon ic-blue" aria-hidden="true">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="adm-card-title">Rekap Hunian &amp; Detail Kamar</h2>
+            <p class="adm-card-subtitle">
+              Informasi spesifikasi kamar, tarif sewa, dan ketersediaan unit
+            </p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kamar</th>
+                <th>Tipe &amp; Ukuran</th>
+                <th>Tarif Bulanan</th>
+                <th>Penghuni</th>
+                <th>Status Kamar</th>
+              </tr>
+            </thead>
+            <tbody id="admin-kamar-tbody">
+              <tr>
+                <td colspan="5">Memuat data kamar...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Manajemen Peran Pengguna -->
+      <section id="sec-pengguna" class="adm-card">
+        <div class="adm-card-header">
+          <span class="adm-stat-icon ic-indigo" aria-hidden="true">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+              <polyline points="17 11 19 13 23 9" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="adm-card-title">Manajemen Peran Pengguna</h2>
+            <p class="adm-card-subtitle">
+              Atur hak akses akun Pemilik Kos, Penjaga Kos, dan Penghuni
+            </p>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Lengkap</th>
+                <th>No. HP</th>
+                <th>Peran Saat Ini</th>
+                <th>Ubah Peran</th>
+              </tr>
+            </thead>
+            <tbody id="admin-profil-tbody">
+              <tr>
+                <td colspan="4">Memuat data pengguna...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/admin.js"></script>
+  </body>
+</html>

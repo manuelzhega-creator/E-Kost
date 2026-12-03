@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Kost — Dashboard Pengelola Kost</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <style>
+      .header-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.35rem;
+      }
+
+      .header-toolbar .page-header {
+        margin-bottom: 0;
+      }
+
+      .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 0.56rem 2.15rem 0.56rem 2.25rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-md);
+        font-size: 0.86rem;
+        box-shadow: var(--shadow-card);
+      }
+
+      .search-box-icon {
+        position: absolute;
+        top: 50%;
+        left: 0.72rem;
+        transform: translateY(-50%);
+        color: var(--ink-muted);
+        pointer-events: none;
+        display: inline-flex;
+      }
+
+      .search-box-clear {
+        position: absolute;
+        top: 50%;
+        right: 0.45rem;
+        transform: translateY(-50%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: var(--bg-hover);
+        color: var(--ink-secondary);
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+
+      .search-box-clear.show {
+        display: inline-flex;
+      }
+
+      .search-result-strip {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 1.25rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--line-strong);
+        border-left: 4px solid var(--blue);
+        border-radius: var(--r-sm);
+        font-size: 0.85rem;
+      }
+
+      .search-result-strip.show {
+        display: flex;
+      }
+
+      .search-names-list {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .search-name-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.58rem;
+        border-radius: 999px;
+        background-color: var(--blue-soft);
+        color: var(--blue-dark);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .card-header-tools {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .card-search-input {
+        width: 230px !important;
+        padding: 0.38rem 0.68rem !important;
+        font-size: 0.82rem !important;
+      }
+
+      .form-grid-tagihan {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 0.9rem 1rem;
+      }
+
+      @media (max-width: 640px) {
+        .search-box,
+        .card-search-input {
+          max-width: 100%;
+          width: 100% !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="#" class="navbar-brand">E-Kost &bull; Pengelola Kost</a>
+      <div class="navbar-user">
+        <span id="nav-user-name" class="user-name">Memuat...</span>
+        <span class="badge badge-info">Pengelola Kost</span>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">
+          Keluar
+        </button>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- Header + Pencarian Cepat Nama Penghuni -->
+      <div class="header-toolbar">
+        <div class="page-header">
+          <h1>Dashboard Pengelola Kost</h1>
+          <p>
+            Kelola data kamar, biaya bulanan, rekomendasi, tagihan, keluhan, dan
+            tips kost
+          </p>
+        </div>
+
+        <div class="search-box" role="search">
+          <span class="search-box-icon" aria-hidden="true">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="global-search-penghuni"
+            placeholder="Cari nama penghuni..."
+            aria-label="Cari nama penghuni"
+          />
+          <button
+            type="button"
+            id="clear-global-search"
+            class="search-box-clear"
+            title="Hapus pencarian"
+            aria-label="Hapus pencarian"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Nama Penghuni yang Ditemukan -->
+      <div
+        id="hasil-pencarian-penghuni"
+        class="search-result-strip"
+        aria-live="polite"
+      >
+        <div class="search-names-list" id="daftar-nama-ditemukan"></div>
+        <button
+          type="button"
+          id="reset-pencarian-btn"
+          class="btn btn-outline btn-sm"
+        >
+          Tampilkan Semua
+        </button>
+      </div>
+
+      <!-- Ringkasan Operasional -->
+      <section class="stats-grid" aria-label="Ringkasan operasional">
+        <div class="stat-card">
+          <div class="stat-label">Total Kamar</div>
+          <div id="stat-total-kamar" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Menunggu Pembayaran / Verifikasi</div>
+          <div id="stat-menunggu-bayar" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Keluhan Baru</div>
+          <div id="stat-keluhan-baru" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Keluhan Diproses</div>
+          <div id="stat-keluhan-proses" class="stat-value">0</div>
+        </div>
+      </section>
+
+      <div id="page-alert" class="alert" role="alert" aria-live="polite"></div>
+
+      <!-- 1. Terbitkan Tagihan Bulanan -->
+      <section class="card" aria-labelledby="title-buat-tagihan">
+        <div class="card-header">
+          <h2 id="title-buat-tagihan" class="card-title">
+            Terbitkan Tagihan Bulanan Penghuni
+          </h2>
+        </div>
+
+        <form id="form-buat-tagihan">
+          <div class="form-grid-tagihan">
+            <div class="form-group">
+              <label for="tagihan-kamar">Pilih Kamar Terisi</label>
+              <select id="tagihan-kamar" required>
+                <option value="">Memuat kamar terisi...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tagihan-periode">Periode Bulan</label>
+              <input type="month" id="tagihan-periode" required />
+            </div>
+
+            <div class="form-group">
+              <label for="tagihan-jatuh-tempo">Tanggal Jatuh Tempo</label>
+              <input type="date" id="tagihan-jatuh-tempo" required />
+            </div>
+
+            <div class="form-group">
+              <label for="tagihan-nominal">Nominal Tagihan (Rp)</label>
+              <input
+                type="number"
+                id="tagihan-nominal"
+                min="0"
+                step="1000"
+                placeholder="1200000"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="tagihan-status-awal">Status Pembayaran</label>
+              <select id="tagihan-status-awal">
+                <option value="belum_bayar" selected>
+                  Menunggu Pembayaran
+                </option>
+                <option value="lunas">Lunas (Sudah Dibayar)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-simpan-tagihan" class="btn btn-primary">
+            Terbitkan Tagihan
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. Verifikasi & Kontrol Status Pembayaran Tagihan -->
+      <section class="card" aria-labelledby="title-daftar-tagihan">
+        <div class="card-header">
+          <h2 id="title-daftar-tagihan" class="card-title">
+            Daftar Tagihan &amp; Verifikasi Pembayaran Penghuni
+          </h2>
+          <div class="card-header-tools">
+            <input
+              type="search"
+              id="search-penghuni-tagihan"
+              class="card-search-input"
+              placeholder="Cari nama penghuni di tagihan..."
+              aria-label="Cari nama penghuni pada daftar tagihan"
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode &amp; Jatuh Tempo</th>
+                <th>Kamar</th>
+                <th>Penghuni</th>
+                <th>Nominal</th>
+                <th>Bukti Bayar</th>
+                <th>Status</th>
+                <th>Ubah Status / Verifikasi</th>
+                <th>Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="penjaga-tagihan-tbody">
+              <tr>
+                <td colspan="8">Memuat data tagihan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Penanganan Keluhan Kamar -->
+      <section class="card" aria-labelledby="title-daftar-keluhan">
+        <div class="card-header">
+          <h2 id="title-daftar-keluhan" class="card-title">
+            Daftar Keluhan / Kerusakan Kamar
+          </h2>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kamar</th>
+                <th>Pelapor</th>
+                <th>Judul &amp; Detail</th>
+                <th>Status</th>
+                <th>Ubah Status</th>
+              </tr>
+            </thead>
+            <tbody id="penjaga-keluhan-tbody">
+              <tr>
+                <td colspan="6">Memuat daftar keluhan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Upload Kamar Baru -->
+      <section class="card" aria-labelledby="title-upload-kamar">
+        <div class="card-header">
+          <h2 id="title-upload-kamar" class="card-title">
+            Upload / Tambah Kamar Kost
+          </h2>
+        </div>
+
+        <form id="form-upload-kamar">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="kamar-nomor">Nomor Kamar</label>
+              <input
+                type="text"
+                id="kamar-nomor"
+                placeholder="Contoh: A-01 atau KAMAR 1"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="kamar-tipe">Tipe Kamar</label>
+              <input
+                type="text"
+                id="kamar-tipe"
+                placeholder="Contoh: Kamar AC / Non-AC"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="kamar-ukuran">Ukuran Kamar</label>
+              <input
+                type="text"
+                id="kamar-ukuran"
+                placeholder="Contoh: 3 x 4 meter"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="kamar-harga">Biaya Bulanan (Rp)</label>
+              <input
+                type="number"
+                id="kamar-harga"
+                min="0"
+                step="1000"
+                placeholder="1200000"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="kamar-fasilitas">Fasilitas Kamar</label>
+            <input
+              type="text"
+              id="kamar-fasilitas"
+              placeholder="Contoh: Kasur spring bed, lemari, meja belajar, kamar mandi dalam, WiFi"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="kamar-rekomendasi"
+              >Rekomendasi / Catatan Tambahan</label
+            >
+            <textarea
+              id="kamar-rekomendasi"
+              placeholder="Contoh: Cocok untuk mahasiswa/karyawan, pencahayaan bagus, dekat area jemuran"
+            ></textarea>
+          </div>
+
+          <button type="submit" id="btn-upload-kamar" class="btn btn-primary">
+            Upload Kamar
+          </button>
+        </form>
+      </section>
+
+      <!-- 5. Publikasikan & Kelola Tips Kost -->
+      <section class="card" aria-labelledby="title-tips-kost">
+        <div class="card-header">
+          <h2 id="title-tips-kost" class="card-title">
+            Publikasikan &amp; Kelola Tips Kost
+          </h2>
+        </div>
+
+        <form id="tips-form">
+          <div class="form-group">
+            <label for="tips-judul">Judul Tips</label>
+            <input
+              type="text"
+              id="tips-judul"
+              placeholder="Contoh: Tips Hemat Listrik AC & Kipas Saat Keluar Kamar"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="tips-isi">Isi Tips</label>
+            <textarea
+              id="tips-isi"
+              placeholder="Tuliskan saran, panduan perawatan, atau informasi bermanfaat untuk penghuni..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" id="tips-submit-btn" class="btn btn-primary">
+            Publikasikan Tips
+          </button>
+        </form>
+
+        <div class="table-responsive" style="margin-top: 1.5rem">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Judul Tips</th>
+                <th>Isi Tips</th>
+                <th>Penulis</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="penjaga-tips-tbody">
+              <tr>
+                <td colspan="5">Memuat daftar tips kost...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Daftar Kamar & Penempatan Penghuni (Paling Bawah) -->
+      <section class="card" aria-labelledby="title-daftar-kamar">
+        <div class="card-header">
+          <h2 id="title-daftar-kamar" class="card-title">
+            Daftar Kamar, Fasilitas &amp; Penempatan Penghuni
+          </h2>
+          <div class="card-header-tools">
+            <input
+              type="search"
+              id="search-penghuni-kamar"
+              class="card-search-input"
+              placeholder="Cari nama penghuni di kamar..."
+              aria-label="Cari nama penghuni pada daftar kamar"
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Kamar &amp; Ukuran</th>
+                <th>Fasilitas &amp; Rekomendasi</th>
+                <th>Biaya / Bulan</th>
+                <th>Penghuni</th>
+                <th>Status</th>
+                <th>Atur Penghuni</th>
+                <th>Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="penjaga-kamar-tbody">
+              <tr>
+                <td colspan="7">Memuat data kamar...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="../js/penjaga.js"></script>
+  </body>
+</html>

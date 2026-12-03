@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Kost — Masuk &amp; Kelola Hunian</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      body.auth-body {
+        position: relative;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(
+            circle at 15% 15%,
+            rgba(234, 88, 12, 0.14),
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 85% 20%,
+            rgba(26, 115, 232, 0.14),
+            transparent 45%
+          ),
+          linear-gradient(180deg, #eef3f9 0%, #f8fafc 58%, #e2e8f0 100%);
+        overflow-x: hidden;
+      }
+
+      .kost-backdrop {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: 230px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.9;
+        background-repeat: repeat-x;
+        background-position: bottom center;
+        background-size: 960px 230px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 230'%3E%3Cpath d='M0 230V135h65V95h95v40h45V70l65-38 65 38v160H0z' fill='%23cbd5e1'/%3E%3Cpath d='M205 70l65-38 65 38' fill='none' stroke='%2394a3b8' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='232' y='92' width='26' height='32' rx='3' fill='%23fef3c7'/%3E%3Crect x='282' y='92' width='26' height='32' rx='3' fill='%23e0f2fe'/%3E%3Crect x='232' y='142' width='26' height='32' rx='3' fill='%23e0f2fe'/%3E%3Crect x='282' y='142' width='26' height='32' rx='3' fill='%23fef3c7'/%3E%3Crect x='258' y='190' width='24' height='40' rx='2' fill='%2364748b'/%3E%3Cpath d='M365 230V85l80-45 80 45v145H365z' fill='%2394a3b8'/%3E%3Cpath d='M355 88l90-50 90 50' fill='none' stroke='%23ea580c' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='395' y='105' width='30' height='34' rx='4' fill='%23fef08a'/%3E%3Crect x='465' y='105' width='30' height='34' rx='4' fill='%23ffffff'/%3E%3Crect x='395' y='155' width='30' height='34' rx='4' fill='%23ffffff'/%3E%3Crect x='465' y='155' width='30' height='34' rx='4' fill='%23fef08a'/%3E%3Crect x='432' y='192' width='26' height='38' rx='3' fill='%23475569'/%3E%3Cpath d='M560 230V110h130v120H560z' fill='%23cbd5e1'/%3E%3Crect x='582' y='130' width='24' height='28' rx='3' fill='%23fef3c7'/%3E%3Crect x='642' y='130' width='24' height='28' rx='3' fill='%23e0f2fe'/%3E%3Cpath d='M720 230V92l70-36 70 36v138H720z' fill='%23b6c4d6'/%3E%3Cpath d='M712 94l78-40 78 40' fill='none' stroke='%231a73e8' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='750' y='112' width='26' height='30' rx='3' fill='%23fef08a'/%3E%3Crect x='804' y='112' width='26' height='30' rx='3' fill='%23ffffff'/%3E%3Crect x='778' y='188' width='24' height='42' rx='2' fill='%23475569'/%3E%3Ccircle cx='182' cy='188' r='26' fill='%2386efac'/%3E%3Crect x='179' y='204' width='6' height='26' fill='%2378350f'/%3E%3Ccircle cx='544' cy='192' r='24' fill='%236ee7b7'/%3E%3Crect x='541' y='206' width='6' height='24' fill='%2378350f'/%3E%3C/svg%3E");
+      }
+
+      .auth-wrapper {
+        position: relative;
+        z-index: 100;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+        pointer-events: auto;
+      }
+
+      .auth-card {
+        position: relative;
+        z-index: 101;
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #dbe2ea;
+        border-top: 4px solid #1a73e8;
+        border-radius: 14px;
+        padding: 1.85rem 1.7rem;
+        box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.14);
+        pointer-events: auto;
+      }
+
+      .auth-header {
+        text-align: center;
+        margin-bottom: 1.25rem;
+      }
+
+      .auth-brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.28rem 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #1558b0;
+        background-color: #e8f0fe;
+        border-radius: 999px;
+        margin-bottom: 0.65rem;
+      }
+
+      .auth-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #ea580c;
+      }
+
+      .auth-header h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .auth-header p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #64748b;
+      }
+
+      .password-field {
+        position: relative;
+        display: block;
+      }
+
+      .password-field input {
+        width: 100%;
+        padding-right: 2.6rem;
+      }
+
+      .password-field .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.45rem;
+        transform: translateY(-50%);
+        width: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.3rem;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        color: #64748b;
+        cursor: pointer;
+      }
+
+      .password-field .password-toggle:hover {
+        background-color: #f1f5f9;
+        color: #1e293b;
+      }
+
+      .auth-footer-note {
+        margin-top: 1.15rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+        font-size: 0.78rem;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body class="auth-body">
+    <div class="kost-backdrop" aria-hidden="true"></div>
+
+    <main class="auth-wrapper">
+      <section class="auth-card" aria-label="Autentikasi Sistem E-Kost">
+        <header class="auth-header">
+          <div class="auth-brand-pill">
+            <span class="auth-dot" aria-hidden="true"></span>
+            <span>Portal Penghuni &amp; Pengelola</span>
+          </div>
+          <h1>Sistem E-Kost</h1>
+          <p>Manajemen kamar, tagihan bulanan, dan laporan penghuni</p>
+        </header>
+
+        <div class="auth-tabs" role="tablist" aria-label="Mode autentikasi">
+          <button
+            type="button"
+            id="tab-login"
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+          >
+            Masuk
+          </button>
+          <button
+            type="button"
+            id="tab-register"
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            Daftar Penghuni
+          </button>
+        </div>
+
+        <div
+          id="auth-alert"
+          class="alert"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+        <!-- Form Masuk (Tetap pakai Nama Lengkap & Password) -->
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-nama">Nama Lengkap</label>
+            <input
+              type="text"
+              id="login-nama"
+              placeholder="Masukkan nama lengkap Anda"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="login-password"
+                placeholder="Masukkan kata sandi"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-login-password"
+                class="password-toggle"
+                aria-label="Tampilkan atau sembunyikan password"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="login-submit-btn"
+            class="btn btn-primary auth-submit-btn"
+          >
+            Masuk ke Dashboard
+          </button>
+        </form>
+
+        <!-- Form Daftar Penghuni (Wajib isi Email untuk data profil) -->
+        <form id="register-form" style="display: none" novalidate>
+          <div class="form-group">
+            <label for="reg-nama">Nama Lengkap</label>
+            <input
+              type="text"
+              id="reg-nama"
+              placeholder="Contoh: Naufal Wiguna"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-hp">Nomor HP / WhatsApp</label>
+            <input
+              type="tel"
+              id="reg-hp"
+              placeholder="08xxxxxxxxxx"
+              autocomplete="tel"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input
+              type="email"
+              id="reg-email"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="reg-password"
+                placeholder="Minimal 6 karakter"
+                autocomplete="new-password"
+                minlength="6"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-reg-password"
+                class="password-toggle"
+                aria-label="Tampilkan atau sembunyikan password"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="register-submit-btn"
+            class="btn btn-primary auth-submit-btn"
+          >
+            Daftar Penghuni
+          </button>
+        </form>
+
+        <footer class="auth-footer-note">
+          Akses Untuk Super Admin, Pengelola Kost &amp; Penghuni
+        </footer>
+      </section>
+    </main>
+
+    <script type="module">
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const loginForm = document.getElementById("login-form");
+      const registerForm = document.getElementById("register-form");
+      const authAlert = document.getElementById("auth-alert");
+      const loginSubmitBtn = document.getElementById("login-submit-btn");
+      const registerSubmitBtn = document.getElementById("register-submit-btn");
+
+      function namaKeEmailDummy(nama) {
+        const cleanName = nama
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, "")
+          .replace(/\s+/g, ".");
+        return `${cleanName}@ekost.local`;
+      }
+
+      function showAuthAlert(message, type = "error") {
+        authAlert.textContent = message;
+        authAlert.className = `alert show alert-${type}`;
+        authAlert.style.display = "block";
+      }
+
+      function clearAuthAlert() {
+        authAlert.textContent = "";
+        authAlert.className = "alert";
+        authAlert.style.display = "none";
+      }
+
+      function setAuthMode(mode) {
+        const isLogin = mode === "login";
+        clearAuthAlert();
+        tabLogin.classList.toggle("active", isLogin);
+        tabRegister.classList.toggle("active", !isLogin);
+        loginForm.style.display = isLogin ? "block" : "none";
+        registerForm.style.display = isLogin ? "none" : "block";
+      }
+
+      tabLogin.addEventListener("click", () => setAuthMode("login"));
+      tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+      function bindPasswordToggle(btnId, inputId) {
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+        if (!btn || !input) return;
+        btn.addEventListener("click", () => {
+          input.type = input.type === "password" ? "text" : "password";
+        });
+      }
+
+      bindPasswordToggle("toggle-login-password", "login-password");
+      bindPasswordToggle("toggle-reg-password", "reg-password");
+
+      let supabaseClient = null;
+      try {
+        const cfg = await import("./js/config.js");
+        supabaseClient = cfg.supabase;
+        if (!supabaseClient) {
+          showAuthAlert(
+            "Koneksi Supabase di js/config.js belum diekspor (export const supabase).",
+            "error",
+          );
+        }
+      } catch (err) {
+        showAuthAlert("Gagal memuat js/config.js: " + err.message, "error");
+      }
+
+      async function arahkanSesuaiPeran(userId) {
+        const { data: profil, error } = await supabaseClient
+          .from("profil")
+          .select("peran")
+          .eq("id", userId)
+          .single();
+
+        if (error || !profil) {
+          showAuthAlert(
+            "Profil pengguna tidak ditemukan: " +
+              (error?.message || "data kosong"),
+            "error",
+          );
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = "Masuk ke Dashboard";
+          return;
+        }
+
+        if (profil.peran === "super_admin") {
+          window.location.href = "pages/admin.html";
+        } else if (profil.peran === "penjaga") {
+          window.location.href = "pages/penjaga.html";
+        } else {
+          window.location.href = "pages/penghuni.html";
+        }
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAuthAlert();
+
+        if (!supabaseClient) {
+          showAuthAlert(
+            "Koneksi database belum siap. Cek js/config.js.",
+            "error",
+          );
+          return;
+        }
+
+        const nama = document.getElementById("login-nama").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        if (!nama || !password) {
+          showAuthAlert("Nama lengkap dan password wajib diisi.", "error");
+          return;
+        }
+
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "Memproses...";
+
+        try {
+          const emailAuth = namaKeEmailDummy(nama);
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: emailAuth,
+            password,
+          });
+
+          if (error) {
+            showAuthAlert("Login gagal: Nama atau password salah.", "error");
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Masuk ke Dashboard";
+            return;
+          }
+
+          await arahkanSesuaiPeran(data.user.id);
+        } catch (err) {
+          showAuthAlert("Terjadi kesalahan: " + err.message, "error");
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = "Masuk ke Dashboard";
+        }
+      });
+
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAuthAlert();
+
+        if (!supabaseClient) {
+          showAuthAlert(
+            "Koneksi database belum siap. Cek js/config.js.",
+            "error",
+          );
+          return;
+        }
+
+        const nama_lengkap = document.getElementById("reg-nama").value.trim();
+        const no_hp = document.getElementById("reg-hp").value.trim();
+        const email_asli = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
+
+        if (!nama_lengkap || !no_hp || !email_asli || password.length < 6) {
+          showAuthAlert(
+            "Semua data (Nama, No. HP, Email) wajib diisi dan password minimal 6 karakter.",
+            "error",
+          );
+          return;
+        }
+
+        registerSubmitBtn.disabled = true;
+        registerSubmitBtn.textContent = "Mendaftarkan...";
+
+        try {
+          const emailAuth = namaKeEmailDummy(nama_lengkap);
+          const { data, error } = await supabaseClient.auth.signUp({
+            email: emailAuth,
+            password,
+            options: {
+              data: {
+                nama_lengkap,
+                no_hp,
+                email: email_asli,
+                peran: "penghuni",
+              },
+            },
+          });
+
+          if (error) {
+            const pesan = error.message.includes("already registered")
+              ? "Nama tersebut sudah terdaftar, silakan gunakan nama lain."
+              : error.message;
+            showAuthAlert("Pendaftaran gagal: " + pesan, "error");
+            registerSubmitBtn.disabled = false;
+            registerSubmitBtn.textContent = "Daftar Penghuni";
+            return;
+          }
+
+          if (data?.user) {
+            await supabaseClient.from("profil").upsert({
+              id: data.user.id,
+              nama_lengkap,
+              no_hp,
+              email: email_asli,
+              peran: "penghuni",
+            });
+          }
+
+          registerForm.reset();
+          setAuthMode("login");
+          showAuthAlert(
+            "Akun penghuni berhasil dibuat. Silakan masuk menggunakan nama lengkap dan password.",
+            "success",
+          );
+        } catch (err) {
+          showAuthAlert("Terjadi kesalahan: " + err.message, "error");
+        } finally {
+          registerSubmitBtn.disabled = false;
+          registerSubmitBtn.textContent = "Daftar Penghuni";
+        }
+      });
+    </script>
+  </body>
+</html>
